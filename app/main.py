@@ -56,7 +56,7 @@ app = FastAPI(
 
 # CORS Configuration - Explicit trusted origins + configurable ALLOWED_ORIGINS env var
 default_origins = [
-    "https://nexoratechnologieszakki.vercel.app",
+    "https://nexora-technologies-zakki.vercel.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
