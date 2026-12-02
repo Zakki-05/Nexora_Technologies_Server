@@ -103,8 +103,14 @@ def test_rag_document_upload_visibility_and_citations(
 
     # Chat returns RAG citations from 2026 Leave Handbook
     monkeypatch.setenv("AI_ENABLED", "true")
+    monkeypatch.setenv("AI_DEFAULT_PROVIDER", "gemini")
+    monkeypatch.setenv("AI_DEFAULT_MODEL", "gemini-3.0-flash")
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
-    client.put("/ai/config", json={"is_enabled": True}, headers=admin_headers)
+    client.put(
+        "/ai/config",
+        json={"is_enabled": True, "active_provider": "gemini", "active_model": "gemini-3.0-flash"},
+        headers=admin_headers,
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith(":generateContent"):

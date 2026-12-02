@@ -19,6 +19,13 @@ from app.models.audit_log import AuditLog
 from app.models.document import EmployeeDocument
 from app.models.expense import ExpenseClaim
 from app.models.organization import Organization
+from app.models.operations import (
+    Project,
+    ProjectTask,
+    CompanyAsset,
+    LifecycleChecklist,
+    TimesheetEntry,
+)
 from app.models.ai import (
     AIConversation,
     AIMessage,
@@ -52,6 +59,11 @@ __all__ = [
     "AuditLog",
     "EmployeeDocument",
     "ExpenseClaim",
+    "Project",
+    "ProjectTask",
+    "CompanyAsset",
+    "LifecycleChecklist",
+    "TimesheetEntry",
     "AIConversation",
     "AIMessage",
     "AIMessageFeedback",

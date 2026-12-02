@@ -22,8 +22,12 @@ from fastapi.staticfiles import StaticFiles
 
 from app.routers import (
     ai,
+    assets,
     auth,
     employees,
+    onboarding,
+    projects,
+    timesheets,
     departments,
     attendance,
     breaks,
@@ -240,6 +244,10 @@ app.include_router(documents.router, prefix="/documents", tags=["Documents"])
 app.include_router(reports.router, prefix="/reports", tags=["Reports"])
 app.include_router(expenses.router, prefix="/expenses", tags=["Expenses"])
 app.include_router(organizations.router, prefix="/organizations", tags=["Organizations"])
+app.include_router(projects.router, prefix="/projects", tags=["Projects & Tasks"])
+app.include_router(assets.router, prefix="/assets", tags=["Asset Management"])
+app.include_router(onboarding.router, prefix="/onboarding", tags=["Onboarding & Offboarding"])
+app.include_router(timesheets.router, prefix="/timesheets", tags=["Timesheet Management"])
 app.include_router(ai.router, prefix="/ai", tags=["Nexora AI"])
 
 @app.get("/", tags=["Home"])
