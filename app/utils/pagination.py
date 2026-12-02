@@ -10,8 +10,8 @@ def paginate(query: Query, page: int = 1, size: int = 20) -> PaginatedResponse[T
         page = 1
     if size < 1:
         size = 20
-    elif size > 100:
-        size = 100
+    elif size > 1000:
+        size = 1000
 
     total = query.count()
     pages = math.ceil(total / size) if total > 0 else 1
