@@ -166,3 +166,14 @@ def test_onboarding_offboarding_and_timesheets(
     )
     assert reviewed.status_code == 200
     assert reviewed.json()["data"]["status"] == "APPROVED"
+
+
+def test_operations_sample_seed_is_idempotent(db_session, employee_user):
+    from app.services.operations_seed import seed_operations_sample_data
+
+    _seed_emp(db_session, employee_user)
+    first = seed_operations_sample_data(db_session, organization_id=1)
+    assert first == {"projects": 4, "tasks": 8, "assets": 6, "timesheets": 8}
+
+    second = seed_operations_sample_data(db_session, organization_id=1)
+    assert second == {"projects": 0, "tasks": 0, "assets": 0, "timesheets": 0}

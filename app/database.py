@@ -115,6 +115,17 @@ def init_db():
         existing_tables = inspector.get_table_names()
         logger.info(f"[EMS DB] Verified PostgreSQL schema. {len(existing_tables)} tables present.")
         print(f"[EMS DB] Verified PostgreSQL schema. {len(existing_tables)} tables present.")
+
+        try:
+            from app.services.operations_seed import seed_operations_sample_data
+
+            with SessionLocal() as db:
+                seeded = seed_operations_sample_data(db)
+                if any(seeded.values()):
+                    logger.info(f"[EMS DB] Seeded sample operations data: {seeded}")
+                    print(f"[EMS DB] Seeded sample operations data: {seeded}")
+        except Exception as seed_err:
+            logger.warning(f"[EMS DB] Operations sample seed notice: {seed_err}")
     except Exception as e:
         safe_err = re.sub(r':([^:@]+)@', ':***@', str(e))
         logger.error(f"[EMS DB] Startup initialization notice: {safe_err}")
