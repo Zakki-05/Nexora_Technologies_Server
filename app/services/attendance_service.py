@@ -206,6 +206,7 @@ def check_out(employee_id: int, db: Session) -> Attendance:
     session_dur = max(1, int(round(safe_diff_seconds(now, active_session.punch_in) / 60)))
     active_session.duration_minutes = session_dur
     active_session.status = "COMPLETED"
+    db.flush()
 
     # Update master attendance
     attendance.check_out = current_time
@@ -248,7 +249,7 @@ def check_out(employee_id: int, db: Session) -> Attendance:
     elif actual_work_m >= policy.half_day_minutes:
         attendance.status = "HALF_DAY"
     else:
-        attendance.status = "HALF_DAY"
+        attendance.status = "ABSENT"
 
     attendance.overtime_minutes = max(0, actual_work_m - policy.full_day_minutes)
     attendance.is_incomplete = False

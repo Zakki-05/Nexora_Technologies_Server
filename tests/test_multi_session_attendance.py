@@ -217,7 +217,38 @@ def test_weekly_and_monthly_aggregation(db_session, multi_session_setup):
     assert monthly.year == today.year
     assert monthly.month == today.month
     assert monthly.total_calendar_days in {28, 29, 30, 31}
-    assert (monthly.present_days + monthly.half_days) >= 1
+    assert (monthly.present_days + monthly.half_days + monthly.absent_days) >= 1
+
+
+def test_checkout_auto_evaluates_present_half_day_absent(db_session, multi_session_setup):
+    emp = multi_session_setup["employee"]
+
+    # < 240 mins (0 mins) -> ABSENT
+    att = attendance_service.check_in(emp.id, db_session)
+    att_out = attendance_service.check_out(emp.id, db_session)
+    assert att_out.status == "ABSENT"
+
+    # Simulate 260 mins (>= half_day_minutes 240, < full_day_minutes 480) -> HALF_DAY
+    att2 = attendance_service.check_in(emp.id, db_session)
+    sess2 = db_session.query(AttendanceSession).filter(
+        AttendanceSession.attendance_id == att2.id,
+        AttendanceSession.status == "ACTIVE"
+    ).first()
+    sess2.punch_in = sess2.punch_in - timedelta(minutes=260)
+    db_session.commit()
+    att2_out = attendance_service.check_out(emp.id, db_session)
+    assert att2_out.status == "HALF_DAY"
+
+    # Simulate another 240 mins (total 500 >= full_day_minutes 480) -> PRESENT
+    att3 = attendance_service.check_in(emp.id, db_session)
+    sess3 = db_session.query(AttendanceSession).filter(
+        AttendanceSession.attendance_id == att3.id,
+        AttendanceSession.status == "ACTIVE"
+    ).first()
+    sess3.punch_in = sess3.punch_in - timedelta(minutes=240)
+    db_session.commit()
+    att3_out = attendance_service.check_out(emp.id, db_session)
+    assert att3_out.status == "PRESENT"
 
 def test_attendance_regularization_workflow(db_session, multi_session_setup):
     emp = multi_session_setup["employee"]
